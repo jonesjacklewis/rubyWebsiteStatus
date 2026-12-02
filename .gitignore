@@ -13,3 +13,6 @@ vendor/bundle/
 # Logs and local environment files
 *.log
 .env
+
+# local database
+urls.db

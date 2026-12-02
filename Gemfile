@@ -9,4 +9,6 @@ gem 'rackup', '~> 2.3'
 gem 'rubocop'
 gem 'sinatra', '~> 4.2'
 
-gem "benchmark", "~> 0.5.0"
+gem 'benchmark', '~> 0.5.0'
+
+gem "sqlite3", "~> 2.10"

@@ -1,0 +1,15 @@
+# Editor caches
+.ruby-lsp/
+.vscode/
+.idea/
+
+# Bundler
+.bundle/
+vendor/bundle/
+
+# macOS
+.DS_Store
+
+# Logs and local environment files
+*.log
+.env

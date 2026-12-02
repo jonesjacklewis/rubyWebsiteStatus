@@ -1,13 +1,88 @@
-<h1>Status</h1>
-<ul>
-  <% @results.each do |r| %>
-    <li>
-  <%= r.up ? "🟢" : "🔴" %> <%= r.name %>
-  <% if r.status %>
-    (<%= r.status %>, <%= r.ms %> ms)
-  <% else %>
-    (no response)
-  <% end %>
-</li>
-  <% end %>
-</ul>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="refresh" content="60">
+  <title>Status</title>
+  <style>
+    :root {
+      --bg: #f6f7f9; --card: #fff; --text: #1f2328; --muted: #6b7280;
+      --up: #1a7f37; --down: #cf222e; --line: #2f6feb; --border: #e5e7eb;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #0d1117; --card: #161b22; --text: #e6edf3; --muted: #8b949e; --border: #30363d; --line: #58a6ff; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 2rem 1rem; background: var(--bg); color: var(--text);
+           font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    main { max-width: 720px; margin: 0 auto; }
+    h1 { margin: 0 0 .25rem; font-size: 1.75rem; }
+    .summary { margin: 0 0 1.5rem; color: var(--muted); }
+    .sites { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; }
+    .site { background: var(--card); border: 1px solid var(--border); border-left: 4px solid var(--down);
+            border-radius: 8px; padding: 1rem 1.25rem; display: grid;
+            grid-template-columns: 1fr auto; gap: .25rem 1rem; align-items: center; }
+    .site.up { border-left-color: var(--up); }
+    .name { font-weight: 600; }
+    .url { color: var(--muted); font-size: .875rem; word-break: break-all; }
+    .status { font-weight: 600; color: var(--down); text-align: right; }
+    .up .status { color: var(--up); }
+    .detail { color: var(--muted); font-size: .875rem; text-align: right; }
+    .history { grid-column: 1 / -1; display: flex; align-items: center; gap: 1rem; margin-top: .5rem; }
+    .history svg { flex: 1; height: 36px; }
+    .history polyline { fill: none; stroke: var(--line); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .stats { color: var(--muted); font-size: .8rem; white-space: nowrap; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Status</h1>
+  <p class="summary">
+    <%= @results.count(&:up) %> of <%= @results.size %> sites up
+    · checked <%= Time.now.strftime('%H:%M:%S') %>
+  </p>
+
+  <ul class="sites">
+    <% @results.each do |r| %>
+      <% times = (@url_times_map[r.url] || []).last(30) %>
+      <li class="site <%= 'up' if r.up %>">
+        <div>
+          <div class="name"><%= Rack::Utils.escape_html(r.name) %></div>
+          <div class="url"><%= Rack::Utils.escape_html(r.url) %></div>
+        </div>
+        <div>
+          <div class="status"><%= r.up ? 'Up' : 'Down' %></div>
+          <div class="detail">
+            <%= r.status ? "#{r.status} · #{r.ms.round} ms" : 'no response' %>
+          </div>
+        </div>
+
+        <% if times.size >= 2 %>
+          <%
+            width = 300.0
+            height = 36.0
+            min, max = times.minmax
+            range = (max - min).zero? ? 1 : (max - min)
+            points = times.each_with_index.map do |t, i|
+              x = i * width / (times.size - 1)
+              y = height - 3 - ((t - min) / range.to_f) * (height - 6)
+              "#{x.round(1)},#{y.round(1)}"
+            end
+          %>
+          <div class="history">
+            <svg viewBox="0 0 <%= width.to_i %> <%= height.to_i %>" preserveAspectRatio="none"
+                 role="img" aria-label="Response times for the last <%= times.size %> checks">
+              <polyline points="<%= points.join(' ') %>" />
+            </svg>
+            <span class="stats">
+              min <%= min.round %> · avg <%= (times.sum / times.size).round %> · max <%= max.round %> ms
+            </span>
+          </div>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+</main>
+</body>
+</html>

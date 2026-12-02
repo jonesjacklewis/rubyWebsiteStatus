@@ -1,0 +1,13 @@
+<h1>Status</h1>
+<ul>
+  <% @results.each do |r| %>
+    <li>
+  <%= r.up ? "🟢" : "🔴" %> <%= r.name %>
+  <% if r.status %>
+    (<%= r.status %>, <%= r.ms %> ms)
+  <% else %>
+    (no response)
+  <% end %>
+</li>
+  <% end %>
+</ul>

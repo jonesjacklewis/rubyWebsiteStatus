@@ -1,0 +1,6 @@
+- name: Portfolio
+  url: https://jackljones.com
+- name: Treiglad on crates.io
+  url: https://crates.io/crates/treiglad
+- name: Should be down
+  url: https://this-domain-does-not-exist.invalid
